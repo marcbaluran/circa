@@ -37,64 +37,26 @@ class TableNumberController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function add_tableno(Request $request)
-    {
-        $input = $request->table_no;
+    public function add_tableno(Request $request) 
+{
+    $input = trim($request->table_no);
 
-        if (preg_match('/^(\d+)\s*-\s*(\d+)$/', $input, $matches)) {
-            $start = intval($matches[1]);
-            $end = intval($matches[2]);
-
-            if ($start > $end || $start < 1) {
-                return response()->json([
-                    'status' => 400,
-                    'message' => 'Invalid range. Start must be less than or equal to end, and greater than 0.',
-                ], 400);
-            }
-
-            $existing = TableNumber::whereBetween('table_no', [$start, $end])
-                        ->pluck('table_no')->toArray();
-
-            if (!empty($existing)) {
-                return response()->json([
-                    'status' => 400,
-                    'message' => 'Table numbers already exist: ' . implode(', ', $existing),
-                ], 400);
-            }
-
-            for ($i = $start; $i <= $end; $i++) {
-                TableNumber::create(['table_no' => $i]);
-            }
-
-            return response()->json([
-                'status' => 200,
-                'message' => "Successfully added tables from $start to $end.",
-            ]);
-        }
-
-        if (!is_numeric($input) || intval($input) < 1) {
-            return response()->json([
-                'status' => 400,
-                'message' => 'Invalid table number input.',
-            ], 400);
-        }
-
-        $input = intval($input);
-
-        if (TableNumber::where('table_no', $input)->exists()) {
-            return response()->json([
-                'status' => 400,
-                'message' => 'Table number ' . $input . ' already exists.',
-            ], 400);
-        }
-
-        TableNumber::create(['table_no' => $input]);
-
+    // Check if it already exists (exact match)
+    if (TableNumber::where('table_no', $input)->exists()) {
         return response()->json([
-            'status' => 200,
-            'message' => 'Successfully added Table Number ' . $input,
-        ]);
+            'status' => 400,
+            'message' => 'Table number "' . $input . '" already exists.',
+        ], 400);
     }
+
+    // Save directly without numeric/range validation
+    TableNumber::create(['table_no' => $input]);
+
+    return response()->json([
+        'status' => 200,
+        'message' => 'Successfully added: ' . $input,
+    ]);
+}
 
 
 

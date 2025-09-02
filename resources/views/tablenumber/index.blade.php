@@ -66,7 +66,7 @@
 
                 <div class="form-group">
                   <label for="categoryName">Table Number</label>
-                  <input type="text" class="form-control" id="table_no" name="table_no" placeholder="Enter table number (e.g., 1-50)">
+                  <input type="text" class="form-control" id="table_no" name="table_no" placeholder="Enter table number">
                   <span id="table_no-error" style="color:red" class="is-invalid" role="alert"></span>
                 </div>
               </form>
@@ -115,11 +115,7 @@
             e.preventDefault(); 
 
             var table_no = $('#table_no').val().trim();
-            if (!/^(\d+)(\s*-\s*\d+)?$/.test(table_no)) {
-                $('#table_no').addClass('is-invalid');
-                $('#table_no-error').text('Enter a valid number or range like 1-50.');
-                errors = true;
-            }
+         
             var errors = false;
 
             if (table_no === '') {
