@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cashier;
+use App\Models\Order;
 use App\Models\kitchen;
 use Illuminate\Http\Request;
 use DB;
@@ -13,6 +14,21 @@ class CashierController extends Controller
     /**
      * Display a listing of the resource.
      */
+    public function cancel(Request $request)
+    {
+        $order = Order::where('order_no', $request->order_no)->first();
+
+        if ($order) {
+            $order->order_status = 1; // cancelled status
+            $order->payment_status = 3;
+            $order->save();
+
+            return response()->json(['success' => true]);
+        }
+
+        return response()->json(['success' => false], 404);
+    }
+
     public function index(Request $request)
     {
         if(Auth::check()){
@@ -25,12 +41,14 @@ class CashierController extends Controller
 
    public function fetchOrders()
     {
-        $orders = DB::table('orders')
-            ->select('order_no', 'table_no', 'payment_status', 'user_id','order_type','pointused')  
-            ->groupBy('order_no', 'table_no', 'payment_status', 'user_id','order_type','pointused')
-            ->orderBy('order_no', 'desc')
-            ->where('payment_status',0)
-            ->get();
+       $orders = DB::table('orders')
+        ->select('order_no', 'table_no', 'payment_status', 'user_id', 'order_type', 'pointused')  
+        ->where('payment_status',0)
+        ->where('order_status', '!=', 1) // exclude cancelled orders
+        ->groupBy('order_no', 'table_no', 'payment_status', 'user_id', 'order_type', 'pointused')
+        ->orderBy('order_no', 'desc')
+        ->get();
+
         
         foreach ($orders as $order) {
             $products = DB::table('orders')

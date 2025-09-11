@@ -71,6 +71,88 @@
             </style> eMenu Express</h5>
       
     </div>
+    <button class="btn btn-info" onclick="openmodal()" data-bs-toggle="modal" data-bs-target="#tableListModal">
+    Table Numbers
+</button>
+<div class="modal fade" id="tableListModal" tabindex="-1" aria-labelledby="tableListModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="tableListModalLabel">Manage Table Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr>
+                    <th>Table Number</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+            <tbody>
+                @php
+                 $tables = DB::table('table_numbers')->select('status','table_no', 'id')->get();
+                @endphp
+                @foreach($tables as $table)
+                <tr>
+                    <td>{{ $table->table_no }}</td>
+                    <td>
+                        <select class="form-control status-select" data-id="{{ $table->id }}">
+                            <option value="0" {{ $table->status == '0' ? 'selected' : '' }}>Available</option>
+                            <option value="1" {{ $table->status == '1' ? 'selected' : '' }}>Occupied</option>
+                            <option value="Reserved" {{ $table->status == 'Reserved' ? 'selected' : '' }}>Reserved</option>
+                            <option value="Cleaning" {{ $table->status == 'Cleaning' ? 'selected' : '' }}>Cleaning</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary update-status-btn" data-id="{{ $table->id }}">Save</button>
+                    </td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+        <script>
+              function openmodal(){
+            $('#tableListModal').appendTo('body').modal('show');
+          
+        }
+$(document).ready(function () {
+    
+    $('.update-status-btn').click(function () {
+        $('#tableListModal').appendTo('body').modal('show');
+        let tableId = $(this).data('id');
+
+        let status = $(this).closest('tr').find('.status-select').val();
+
+        $.ajax({
+            url: "{{ route('tables.updateStatus') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                table_id: tableId,
+                status: status
+            },
+            success: function (response) {
+                 Swal.fire({
+                    title: 'Success',
+                    text: "Table no is now available",
+                });
+            },
+            error: function () {
+                alert("❌ Something went wrong.");
+            }
+        });
+    });
+});
+</script>
+
+      </div>
+    </div>
+  </div>
+</div>
+
     <div class="d-flex justify-content-end align-items-center">
         <h5 class="mb-0 mr-3">{{ Auth::user()->f_name }}</h5>
 
@@ -143,6 +225,7 @@
                             if (payment_status == 0) return '<span class="badge badge-warning text-white">Pending</span>';
                             if (payment_status == 1) return '<span class="badge badge-primary text-white">Paid</span>';
                             if (payment_status == 2) return '<span class="badge badge-success text-white">Served</span>';
+                            if (payment_status == 3) return '<span class="badge badge-danger text-white">Cancelled</span>';
                             return payment_status;
                         }
 
@@ -186,6 +269,13 @@
                                                 ${productList}
                                             </div>
                                             <div class="card-footer d-flex justify-content-between align-items-center">
+                                                    <button 
+                                                        class="btn btn-sm btn-danger cancel-order-btn"
+                                                        data-order-no="${order.order_no}"
+                                                    >
+                                                        Cancel Order
+                                                    </button>
+
                                                 ${getStatusText(order.payment_status)}
                                                 <a href="/payorders?order_no=${order.order_no}&table_no=${order.table_no}&user_id=${order.user_id}&order_type=${order.order_type}" class="btn btn-sm btn-success">
                                                     Pay Order
@@ -234,6 +324,56 @@
 
                         $('#orderNoInput, #tableNoInput').on('input', applyFilter);
                         </script>
+                        <script>
+                            $(document).on('click', '.cancel-order-btn', function() {
+                                let orderNo = $(this).data('order-no');
+
+                                Swal.fire({
+                                    title: "Are you sure?",
+                                    text: "Do you really want to cancel this order?",
+                                    icon: "warning",
+                                    showCancelButton: true,
+                                    confirmButtonColor: "#d33",
+                                    cancelButtonColor: "#6c757d",
+                                    confirmButtonText: "Yes, cancel it!",
+                                    reverseButtons: true,
+                                    buttonsStyling: false,
+                                    customClass: {
+                                        confirmButton: 'btn btn-primary mx-2', 
+                                        cancelButton: 'btn btn-danger mx-2'    
+                                    },
+                            
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        $.ajax({
+                                            url: "{{ route('orders.cancel') }}", // create this route
+                                            type: "POST",
+                                            data: {
+                                                _token: "{{ csrf_token() }}",
+                                                order_no: orderNo
+                                            },
+                                            success: function(response) {
+                                                Swal.fire({
+                                                    title: "Cancelled!",
+                                                    text: "The order has been cancelled.",
+                                                    icon: "success",
+                                                    timer: 2000,
+                                                    showConfirmButton: false
+                                                });
+
+                                                // Reload or update UI
+                                                setTimeout(() => {
+                                                    location.reload();
+                                                }, 2000);
+                                            },
+                                            error: function(xhr) {
+                                                Swal.fire("Error!", "Something went wrong.", "error");
+                                            }
+                                        });
+                                    }
+                                });
+                            });
+                            </script>
 
 
 

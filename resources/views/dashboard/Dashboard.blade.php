@@ -124,7 +124,7 @@
                                 <i class="fa fa-users"></i>
                             </div>
                             <div class="custom-widget-numbers">{{ $totalB = App\Models\User::where('role',0)->count(); }}</div>
-                            <div class="custom-widget-description text-white">Total Customer</div>
+                            <div class="custom-widget-description text-white">Total Customer Registered</div>
                         </div>
                     </div>
                 </div>
@@ -172,7 +172,7 @@
                             <div class="icon-wrapper rounded-circle bg-info text-white mx-auto p-3 custom-widget-icon">
                                 <i class="fa fa-check"></i>
                             </div>
-                            <div class="custom-widget-numbers text-white">{{ $totalpaid= App\Models\Order::where('payment_status',0)->count(); }}</div>
+                            <div class="custom-widget-numbers text-white">{{ $totalpaid= App\Models\Order::where('payment_status',1)->count(); }}</div>
                             <div class="custom-widget-description text-white">Total Paid</div>
                         </div>
                     </div>
@@ -184,8 +184,30 @@
                             <div class="icon-wrapper rounded-circle bg-warning text-white mx-auto p-3 custom-widget-icon">
                                 <i class="fa fa-exclamation"></i>
                             </div>
-                            <div class="custom-widget-numbers text-white">{{ $totalnp = App\Models\Order::where('payment_status',1)->count(); }}</div>
+                            <div class="custom-widget-numbers text-white">{{ $totalnp = App\Models\Order::where('payment_status',0)->count(); }}</div>
                             <div class="custom-widget-description text-white">Total Not Paid</div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="col-md-6">
+                    <div class="custom-widget-card bg-primary">
+                        <div class="text-center">
+                            <div class="icon-wrapper rounded-circle bg-warning text-white mx-auto p-3 custom-widget-icon">
+                                <i class="fa fa-check"></i>
+                            </div>
+                            <div class="custom-widget-numbers text-white">{{ $totalnp = App\Models\Order::where('order_status',0)->count(); }}</div>
+                            <div class="custom-widget-description text-white">Total Done</div>
+                        </div>
+                    </div>
+                </div>
+                   <div class="col-md-6">
+                    <div class="custom-widget-card bg-danger">
+                        <div class="text-center">
+                            <div class="icon-wrapper rounded-circle bg-warning text-white mx-auto p-3 custom-widget-icon">
+                                <i class="fa fa-exclamation"></i>
+                            </div>
+                            <div class="custom-widget-numbers text-white">{{ $totalnp = App\Models\Order::where('order_status',1)->count(); }}</div>
+                            <div class="custom-widget-description text-white">Total Cancelled</div>
                         </div>
                     </div>
                 </div>

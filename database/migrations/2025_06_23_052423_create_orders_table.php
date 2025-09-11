@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string('pointused')->nullable();
             $table->integer('kitchen_status')->default(0);
             $table->string('order_type')->nullable();
+            $table->integer('order_status')->default(0);
             $table->timestamps();
         });
     }

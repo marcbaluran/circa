@@ -38,16 +38,16 @@ class TableNumberController extends Controller
      * Show the form for creating a new resource.
      */
     public function add_tableno(Request $request) 
-{
-    $input = trim($request->table_no);
+    {
+        $input = trim($request->table_no);
 
-    // Check if it already exists (exact match)
-    if (TableNumber::where('table_no', $input)->exists()) {
-        return response()->json([
-            'status' => 400,
-            'message' => 'Table number "' . $input . '" already exists.',
-        ], 400);
-    }
+        // Check if it already exists (exact match)
+        if (TableNumber::where('table_no', $input)->exists()) {
+            return response()->json([
+                'status' => 400,
+                'message' => 'Table number "' . $input . '" already exists.',
+            ], 400);
+        }
 
     // Save directly without numeric/range validation
     TableNumber::create(['table_no' => $input]);
@@ -71,6 +71,16 @@ class TableNumberController extends Controller
             return response()->json(['result' => $data]);
         }
         
+    }
+    public function updateStatus(Request $request)
+    {
+        $Success = DB::table('table_numbers')
+            ->where('id', $request->table_id)
+            ->update(['status' => $request->status]);
+        // if($Success){
+
+        // }
+        return response()->json(['success' => true]);
     }
 
     /**

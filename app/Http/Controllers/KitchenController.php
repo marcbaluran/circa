@@ -65,9 +65,9 @@ class KitchenController extends Controller
                 ->where('kitchen_status', '!=', 4)
                 ->doesntExist();
 
-            if ($allStatusServed) {
-                \DB::table('table_numbers')->where('table_no', $tableNo)->update(['status' => 0]);
-            }
+            // if ($allStatusServed) {
+            //     \DB::table('table_numbers')->where('table_no', $tableNo)->update(['status' => 0]);
+            // }
         }
 
         return response()->json(['success' => true]);
@@ -92,7 +92,7 @@ class KitchenController extends Controller
         $allTables = TableNumber::where('status',0)->pluck('table_no');
 
         $blockedTables = Kitchen::whereDate('created_at', $today)
-            ->whereIn('kitchen_status', [0,1, 2, 3]) 
+            ->whereIn('kitchen_status', [0]) 
             ->pluck('table_no')
             ->unique();
 

@@ -26,6 +26,7 @@ class DashboardController extends Controller
    public function getMonthlySalesData()
     {
         $rawSales = DB::table('orders')
+            ->where('payment_status', 1)
             ->select(
                 DB::raw("MONTH(created_at) as month"),
                 DB::raw("SUM(total_price) as total_sales")

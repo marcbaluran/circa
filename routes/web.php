@@ -97,7 +97,8 @@ use App\Http\Controllers\MainCategoryController;
 
     Route::post('/orders.store', [OrderController::class, 'store'])->name('orders.store');
     Route::delete('orders.delete/{id}', [OrderController::class, 'softDelete'])->name('orders.delete');
-    
+    Route::post('/orders/cancel', [CashierController::class, 'cancel'])->name('orders.cancel');
+
     //System Configuration // For all users
     Route::get('/settings/system-configuration', [SystemConfigurationController::class, 'index'])->name('settings/system-configuration');
     Route::post('/appearance/update', [SystemConfigurationController::class, 'appearanceupdate'])->name('appearance/update');
@@ -134,4 +135,6 @@ use App\Http\Controllers\MainCategoryController;
      Route::get('/reports/paymenthistory', [OrderController::class, 'paymenthistory'])->name('reports/paymenthistory');
    //qr code
      Route::get('/qrcode', [UserController::class, 'qrcode'])->name('qrcode');
-    
+    //
+    Route::post('/tables/update-status', [TableNumberController::class, 'updateStatus'])->name('tables.updateStatus');
+    Route::post('/validate-admin-password', [App\Http\Controllers\UserController::class, 'validatePassword'])->name('validate.admin.password');

@@ -20,6 +20,7 @@ class Order extends Model
         'kitchen_status',
         'payment_type',
         'pointused ',
-        'order_type'
+        'order_type',
+        'order_status'
     ];
 }

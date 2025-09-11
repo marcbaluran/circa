@@ -7,7 +7,21 @@
     <div class="app-main__inner">
      <div class="container">
             <div class="col-md-12">
+                <div class="mb-3 no-print">
+                        <form method="GET" action="{{ route('reports/salesreport') }}" class="form-inline">
+                            <label for="year" class="mr-2">Select Year:</label>
+                            <select name="year" id="year" class="form-control mr-2" onchange="this.form.submit()">
+                                @for($y = now()->year; $y >= 2020; $y--)
+                                    <option value="{{ $y }}" {{ $selectedYear == $y ? 'selected' : '' }}>
+                                        {{ $y }}
+                                    </option>
+                                @endfor
+                            </select>
+                            <noscript><button type="submit" class="btn btn-primary">Filter</button></noscript>
+                        </form>
+                    </div>
                 <div class="card shadow">
+                    
                     <div id="salesReportPrintArea">
                         <div class="card-body">
                             <div id="sales-report-header" style="text-align: center; margin-bottom: 20px;">
@@ -23,7 +37,7 @@
                                     <h2 style="margin: 0;">CIRCA EMENU EXPRESS</h2>
                                 </div>
 
-                                <h5 style="margin-top: 5px;">SALES REPORT FOR {{ $currentYear }}</h5>
+                                <h5 style="margin-top: 5px;">SALES REPORT FOR {{ $selectedYear }}</h5>
                             </div>
 
                             {{-- Your report table or content goes here --}}
@@ -140,7 +154,6 @@
                         }
                     </script>
 
-                    <!-- Optional: CSS for hiding buttons when printing -->
                     <style>
                         @media print {
                             .no-print {

@@ -12,58 +12,87 @@ class OrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-  public function salesreport()
-    {
-        $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        $currentYear = now()->year;
+public function salesreport(Request $request)
+{
+    $months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
-        $sales = DB::table('orders')
-            ->join('products', 'orders.food_id', '=', 'products.id')
-            ->selectRaw('
-                products.product_name as product_name,
-                MONTH(orders.created_at) as month,
-                SUM(orders.total_price) as total_sales
-            ')
-            ->whereYear('orders.created_at', $currentYear) // ✅ Only this year
-            ->groupBy('products.product_name', DB::raw('MONTH(orders.created_at)'))
-            ->get();
+    $selectedYear = $request->input('year', now()->year);
 
-        $report = [];
+    $sales = DB::table('orders')
+        ->join('products', 'orders.food_id', '=', 'products.id')
+        ->selectRaw('
+            products.product_name as product_name,
+            MONTH(orders.created_at) as month,
+            SUM(orders.total_price) as total_sales
+        ')
+        ->whereYear('orders.created_at', $selectedYear)
+        ->where('orders.payment_status', 1)            
+        ->where('orders.order_status', '!=', 1)      
+        ->groupBy('products.product_name', DB::raw('MONTH(orders.created_at)'))
+        ->get();
 
-        foreach ($sales as $sale) {
-            $product = $sale->product_name;
-            $month = $sale->month;
-            $total = $sale->total_sales;
+    $report = [];
 
-            if (!isset($report[$product])) {
-                $report[$product] = array_fill(1, 12, 0); 
-            }
+    foreach ($sales as $sale) {
+        $product = $sale->product_name;
+        $month = $sale->month;
+        $total = $sale->total_sales;
 
-            $report[$product][$month] = $total;
+        if (!isset($report[$product])) {
+            $report[$product] = array_fill(1, 12, 0);
         }
 
-        return view('reports.salesreport', compact('report', 'months', 'currentYear'));
+        $report[$product][$month] = $total;
     }
-    public function paymenthistory()
-    {
-       $payments = DB::table('orders')
+
+    return view('reports.salesreport', compact('report', 'months', 'selectedYear'));
+}
+
+
+public function paymenthistory(Request $request)
+{
+    $query = DB::table('orders')
         ->select(
             'order_no',
+            'payment_status',
+            'order_status',
             DB::raw('DATE(created_at) as date'),
             'order_type',
             'payment_type',
             DB::raw('SUM(customer_amount) as customer_amount'),
             DB::raw('SUM(total_price) as total_price')
         )
-        ->groupBy('order_no', DB::raw('DATE(created_at)'), 'order_type', 'payment_type')
-        ->orderBy(DB::raw('DATE(created_at)'), 'desc')
-        ->paginate(10);
+        ->groupBy(
+            'order_no',
+            DB::raw('DATE(created_at)'),
+            'order_type',
+            'payment_type',
+            'payment_status',
+            'order_status'
+        );
 
-
-        return view('reports.paymenthistory', compact('payments'));
+    if ($request->filled('payment_status')) {
+        $query->where('payment_status', $request->payment_status);
     }
 
-    
+    if ($request->filled('order_status')) {
+        $query->where('order_status', $request->order_status);
+    }
+
+    if ($request->filled('start_date') && $request->filled('end_date')) {
+        $query->whereBetween(DB::raw('DATE(created_at)'), [
+            $request->start_date,
+            $request->end_date
+        ]);
+    }
+
+    $payments = $query->orderBy(DB::raw('DATE(created_at)'), 'desc')
+                      ->paginate(10)
+                      ->appends($request->query()); 
+
+    return view('reports.paymenthistory', compact('payments'));
+}
+
 public function index()
 {
     return view('orders.index');

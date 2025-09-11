@@ -13,6 +13,27 @@ use App\Models\ActivityLog;
 
 class UserController extends Controller
 {
+    public function validatePassword(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        // // ✅ check if logged in user is admin
+        // if (Auth::check() && Auth::user()->role === 'admin') {
+        //     if (Hash::check($request->password, Auth::user()->password)) {
+        //         return response()->json(['valid' => true]);
+        //     }
+        // }
+
+        // Or if you want any admin user, not just the logged-in one:
+        $admin = User::where('role', '1')->first();
+        if ($admin && Hash::check($request->password, $admin->password)) {
+            return response()->json(['valid' => true]);
+        }
+
+        return response()->json(['valid' => false]);
+    }
     public function index(Request $request){
         $query = User::whereNotIn('role', [1]);
         

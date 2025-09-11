@@ -162,17 +162,66 @@
                             <div class="card-body bg-white">
                                 <div class="mb-4" style="background: #f8f9fa; padding: 20px; border: 2px solid #ccc; border-radius: 10px;">
                                     <div class="text-center" style="font-size: 36px; font-weight: bold; color: #222;">
-                                        Order #: <span style="color: #007bff;">{{ $order_no }}</span> |
+                                        Order #: <span style="color: #007bff;">{{ $order_no }}</span> 
                                         @if($table_no == null)
+                                        <div id="table_no_wrapper">
+
                                         
                                         <label for="table_no">Table #:</label>
                                         <select name="table_no" id="table_no" class="form-control col-md-4 float-right">
-                                            @for ($i = 1; $i <= 100; $i++)
-                                                <option value="{{ $i }}" {{ $table_no == $i ? 'selected' : '' }}>
-                                                    Table {{ $i }}
-                                                </option>
-                                            @endfor
+                                            <option value="">Select table</option>
+                                         @for ($i = 1; $i <= 6; $i++)
+                                            <option value="{{ $i }}" {{ (isset($table_no) && $table_no == $i) ? 'selected' : '' }}>
+                                                {{ $i }}
+                                            </option>
+                                        @endfor
                                         </select>
+                                        </div>
+                                                <script>
+                                                document.addEventListener("DOMContentLoaded", function () {
+                                                    const dineIn = document.getElementById('dine_in');
+                                                    const takeOut = document.getElementById('take_out');
+                                                    const tableNo = document.getElementById('table_no');
+                                                    const tableWrapper = document.getElementById('table_no_wrapper');
+
+                                                    function updateTableNoField() {
+                                                        if (takeOut.checked) {
+                                                            tableNo.innerHTML = '<option value="0" selected>0</option>';
+                                                            tableWrapper.style.display = 'none';
+                                                        } else {
+                                                            tableWrapper.style.display = 'block';
+
+                                                            fetch('/get-available-tables')
+                                                                .then(response => {
+                                                                    if (!response.ok) {
+                                                                        throw new Error('Network response was not ok');
+                                                                    }
+                                                                    return response.json();
+                                                                })
+                                                                .then(data => {
+                                                                    let options = '<option value="">Select table</option>';
+                                                                    if (data.length === 0) {
+                                                                        options += '<option disabled>No available tables today</option>';
+                                                                    } else {
+                                                                        data.forEach(num => {
+                                                                            options += `<option value="${num}">${num}</option>`;
+                                                                        });
+                                                                    }
+                                                                    tableNo.innerHTML = options;
+                                                                })
+                                                                .catch(error => {
+                                                                    console.error('Error fetching table numbers:', error);
+                                                                    tableNo.innerHTML = '<option disabled>Error loading tables</option>';
+                                                                });
+                                                        }
+                                                    }
+
+                                                    dineIn.addEventListener('change', updateTableNoField);
+                                                    takeOut.addEventListener('change', updateTableNoField);
+
+                                                    updateTableNoField();
+                                                });
+                                                </script>
                                         @else
                                         Table #: <span style="color: #007bff;">{{ $table_no }}</span>
                                         @endif
@@ -268,7 +317,6 @@
                     }
                     renderOrderTable();
                 });
-
                 function renderOrderTable() {
                     const tbody = $('#orderTable tbody');
                     tbody.empty();
@@ -291,7 +339,53 @@
                     });
 
                     calculatePaymentSummary();
+                        $('.remove-item').off('click').on('click', function () {
+                            let index = $(this).data('index');
+
+                            Swal.fire({
+                                title: 'VOID VALIDATION',
+                                text: 'Enter admin password to remove this item:',
+                                input: 'password',
+                                inputAttributes: {
+                                    autocapitalize: 'off'
+                                },
+                                showCancelButton: true,
+                                confirmButtonText: 'Confirm',
+                                showLoaderOnConfirm: true,
+                                reverseButtons: true,
+                                buttonsStyling: false,
+                                customClass: {
+                                    confirmButton: 'btn btn-primary mx-2', 
+                                    cancelButton: 'btn btn-danger mx-2'    
+                                },
+                                preConfirm: (password) => {
+                                    return $.ajax({
+                                        url: "{{ route('validate.admin.password') }}",
+                                        method: "POST",
+                                        data: {
+                                            _token: "{{ csrf_token() }}",
+                                            password: password
+                                        }
+                                    }).then(response => {
+                                        if (!response.valid) {
+                                            throw new Error('Incorrect password');
+                                        }
+                                        return true;
+                                    }).catch(error => {
+                                        Swal.showValidationMessage(error.message);
+                                    });
+                                }
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    currentOrder.splice(index, 1);
+                                    renderOrderTable();
+                                    Swal.fire('Removed!', 'Item has been removed successfully.', 'success');
+                                }
+                            });
+                        });
+
                 }
+
 
                 $(document).on('change', '.quantity-input', function() {
                     const index = $(this).data('index');
@@ -302,11 +396,11 @@
                     }
                 });
 
-                $(document).on('click', '.remove-item', function() {
-                    const index = $(this).data('index');
-                    currentOrder.splice(index, 1);
-                    renderOrderTable();
-                });
+                // $(document).on('click', '.remove-item', function() {
+                //     const index = $(this).data('index');
+                //     currentOrder.splice(index, 1);
+                //     renderOrderTable();
+                // });
 
                 function calculatePaymentSummary() {
                     let grandTotal = 0;

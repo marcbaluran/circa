@@ -10,7 +10,7 @@
                     </div> 
                     <div>
                        Total Amount
-                        <div class="badge badge-success">{{ $total_order = App\Models\Order::sum('total_price'); }} .00</div>
+                        <div class="badge badge-success">{{ $total_order = App\Models\Order::where('payment_status',1)->sum('total_price'); }} .00</div>
                     </div> 
                 </div>
             </div>
@@ -36,7 +36,8 @@
                                                 <th>Category</th>
                                                 <th>Qty</th>
                                                 <th>Total Amount</th>
-                                                <th>Status</th> 
+                                                <th>Payment Status </th> 
+                                                 <th>Order Status </th> 
                                                 <th>Transaction Date</th>
                                             </tr>
                                         </thead>
@@ -96,8 +97,22 @@
                                                     render: data => {
                                                         if (parseInt(data) === 0) {
                                                             return '<span class="badge badge-danger">Not Paid</span>';
+                                                        }else if (parseInt(data) === 3) {
+                                                            return '<span class="badge badge-danger">Invalid</span>';
                                                         }
+                                                           
                                                         return '<span class="badge badge-success">Paid</span>';
+                                                    }
+                                                },
+                                                {
+                                                    data: 'payment_status',
+                                                    name: 'payment_status',
+                                                    render: data => {
+                                                        if (parseInt(data) === 3) {
+                                                            return '<span class="badge badge-danger">Cancelled</span>';
+                                                        }
+                                                           
+                                                        return '<span class="badge badge-success">Done</span>';
                                                     }
                                                 },
                                                  {
